@@ -1,0 +1,30 @@
+{
+  "autopilot-gates": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./scripts/antigravity/session-start.sh",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/antigravity/pretooluse.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./scripts/antigravity/stop.sh",
+        "timeout": 600
+      }
+    ]
+  }
+}

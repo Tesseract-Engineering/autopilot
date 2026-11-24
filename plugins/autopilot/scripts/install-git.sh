@@ -10,7 +10,7 @@ root="$(git rev-parse --show-toplevel)"
 mkdir -p "$root/.autopilot"
 cp "$here/repo-gate.sh" "$root/.autopilot/repo-gate.sh"; chmod +x "$root/.autopilot/repo-gate.sh"
 echo "installed .autopilot/repo-gate.sh"
-hooks="$(git rev-parse --path-format=absolute --git-path hooks)"; mkdir -p "$hooks"
+hooks="$(python3 -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$(git rev-parse --git-path hooks)")"; mkdir -p "$hooks"
 if [ -e "$hooks/pre-push" ] && ! grep -q repo-gate "$hooks/pre-push"; then
   echo "kept existing $hooks/pre-push (not ours); add: .autopilot/repo-gate.sh" >&2
 else

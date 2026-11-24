@@ -27,7 +27,10 @@ case "$branch" in
     pats=".claude/checks.sh
 .claude/settings.json
 .claude/settings.local.json
-.autopilot/config.json"
+.autopilot/config.json
+.agents/hooks.json
+.agents/plugins.json
+.gemini/settings.json"
     [ -f .autopilot/config.json ] && pats="$pats
 $(jq -r '.protected_paths // [] | .[]' .autopilot/config.json)"
     specs=""

@@ -10,10 +10,14 @@ final diff, and that's the only step you're needed for.
 
 ## Install
 
+### Claude Code
 ```
 /plugin marketplace add Tesseract-Engineering/autopilot
 /plugin install autopilot@autopilot
 ```
+
+### Antigravity
+Copy (or symlink) `plugins/autopilot` to `~/.gemini/config/plugins/autopilot` (or register it in `.agents/plugins.json`). Native Antigravity support uses `plugins/autopilot/plugin.json`, `plugins/autopilot/hooks.json`, and `plugins/autopilot/scripts/antigravity/`.
 
 Requires `bash`, `git`, `jq` and `python3` (stdlib only).
 

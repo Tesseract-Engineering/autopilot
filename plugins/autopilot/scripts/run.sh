@@ -43,7 +43,7 @@ case "$cmd" in
     printf '%s\n' "$task" > "$(run_dir "$id")/task.md"
     head="$(git -C "$AP_MAIN" rev-parse HEAD)"
     from="$(git -C "$AP_MAIN" rev-parse --abbrev-ref HEAD)"
-    git -C "$AP_MAIN" switch -q -c "autopilot/$id"
+    git -C "$AP_MAIN" checkout -q -b "autopilot/$id"
     jq -n --arg id "$id" --arg p "$pattern" --arg b "autopilot/$id" --arg h "$head" --arg f "$from" \
       '{run_id:$id, pattern:$p, phase:"plan", branch:$b, from_branch:$f, base:$h, impl_base:$h}' \
       > "$(run_dir "$id")/state.json"
@@ -81,7 +81,8 @@ case "$cmd" in
     state_set "$1" phase "$2"
     for wt in "$(run_dir "$1")"/slices/*/worktree; do
       [ -f "$wt" ] || continue
-      git -C "$AP_MAIN" worktree remove --force "$(cat "$wt")" 2>/dev/null || true
+      wt_path="$(cat "$wt")"
+      git -C "$AP_MAIN" worktree remove --force "$wt_path" 2>/dev/null || { [ -n "$wt_path" ] && rm -rf "$wt_path" && git -C "$AP_MAIN" worktree prune 2>/dev/null; } || true
       rm -f "${wt:?}"
     done
     if [ "$(current_run 2>/dev/null || true)" = "$1" ]; then rm -f "${AP_RUNS:?}/current"; fi

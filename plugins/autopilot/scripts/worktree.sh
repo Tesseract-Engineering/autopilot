@@ -12,7 +12,7 @@ base="$(state_get "$run" impl_base)"
 wt="$AP_MAIN/.autopilot/worktrees/$run/$slice"
 d="$(slice_dir "$run" "$slice")"; mkdir -p "$d"
 [ -e "$wt" ] && ap_die "worktree exists: $wt"
-git -C "$AP_MAIN" worktree add -q -b "autopilot/$run--$slice" "$wt" "$base" >&2
+git -C "$AP_MAIN" worktree add -b "autopilot/$run--$slice" "$wt" "$base" >/dev/null 2>&1
 
 if [ -f "$AP_MAIN/.worktreeinclude" ]; then
   ( cd "$AP_MAIN"

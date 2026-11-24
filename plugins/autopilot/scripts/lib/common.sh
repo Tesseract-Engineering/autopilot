@@ -15,7 +15,8 @@ done
 # (.autopilot/runs is gitignored, so it only exists in the main checkout.)
 ap_main_root() {
   local common
-  common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || ap_die "not inside a git repository"
+  common="$(git rev-parse --git-common-dir 2>/dev/null)" || ap_die "not inside a git repository"
+  common="$(cd "$common" 2>/dev/null && pwd -P)" || ap_die "not inside a git repository"
   dirname "$common"
 }
 
@@ -36,7 +37,10 @@ cfg_list() { [ -f "$AP_CONFIG" ] && jq -r --arg k "$1" '.[$k] // [] | .[]' "$AP_
 AP_BUILTIN_PROTECTED='.claude/checks.sh
 .claude/settings.json
 .claude/settings.local.json
-.autopilot/config.json'
+.autopilot/config.json
+.agents/hooks.json
+.agents/plugins.json
+.gemini/settings.json'
 protected_patterns() { printf '%s\n' "$AP_BUILTIN_PROTECTED"; cfg_list protected_paths; }
 
 # Drop autopilot's own gitignored bookkeeping (run dirs, worktrees) from path lists.
