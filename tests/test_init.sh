@@ -2,7 +2,7 @@
 AP="$(cd "$(dirname "$0")/../plugins/autopilot/bin" && pwd)/autopilot"
 D="$(mktemp -d "$TMP_ROOT/init.XXXXXX")"; cd "$D"
 expect 64 "init outside git fails"               "$AP" init
-git init -q -b main . && git config user.email t@e && git config user.name t
+git init -q . && git symbolic-ref HEAD refs/heads/main && git config user.email t@e && git config user.name t
 printf '[project]\nname="x"\n' > pyproject.toml
 printf '# Team rules\n- be nice\n' > AGENTS.md
 printf '# Claude notes\n' > CLAUDE.md
@@ -23,7 +23,7 @@ echo "# custom" >> .claude/checks.sh
 expect 0 "re-run is idempotent"                  "$AP" init; has "kept     .claude/checks.sh"; has "kept     .autopilot/config.json"
 expect 0 "custom checks.sh untouched"            grep -q "# custom" .claude/checks.sh
 expect 0 "one block, one import, no dup ignores" test "$(grep -c 'autopilot:begin' AGENTS.md)$(grep -cxF '@AGENTS.md' CLAUDE.md)$(grep -cxF '.autopilot/runs/' .gitignore)" = 111
-D2="$(mktemp -d "$TMP_ROOT/init.XXXXXX")"; cd "$D2"; git init -q -b main .
+D2="$(mktemp -d "$TMP_ROOT/init.XXXXXX")"; cd "$D2"; git init -q . && git symbolic-ref HEAD refs/heads/main
 expect 0 "unknown stack still scaffolds"         "$AP" init; has "(unknown)"
 expect 1 "unknown-stack checks.sh fails until configured" ./.claude/checks.sh
 # dispatcher

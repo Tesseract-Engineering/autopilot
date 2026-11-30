@@ -9,6 +9,31 @@ and report to the human. You never decide pass/fail yourself: **every verdict is
 exit code of an `autopilot` command.** If a command says FAIL, it failed, however good
 the code looks.
 
+## Harness adapter: Antigravity
+When running inside Antigravity (instead of Claude Code):
+1. **CLI path**: Antigravity does not add plugin `bin/` directories to `PATH` automatically.
+   Resolve `<plugin_root>/bin/autopilot` (from the `SessionStart` message, `../../bin/autopilot`
+   relative to this skill, or `~/.gemini/config/plugins/autopilot/bin/autopilot`) and invoke
+   it directly or prepend `<plugin_root>/bin` to `PATH` in shell commands.
+2. **Subagent definitions**: Before starting roles in a run, register the role subagents via
+   `define_subagent` using the prompt body (below the YAML frontmatter) of each file in
+   `<plugin_root>/agents/`:
+   - `autopilot-planner` from `agents/planner.md` (`EnableWriteTools: true`, `EnableSubagentTools: false`)
+   - `autopilot-test-writer` from `agents/test-writer.md` (`EnableWriteTools: true`, `EnableSubagentTools: false`)
+   - `autopilot-implementer` from `agents/implementer.md` (`EnableWriteTools: true`, `EnableSubagentTools: false`)
+   - `autopilot-reviewer` from `agents/reviewer.md` (`EnableWriteTools: false`, `EnableMCPTools: false`, `EnableSubagentTools: false` — read-only)
+   Invoke them with `invoke_subagent` (and resume on gate failure with `send_message`).
+3. **Explicit subagent gating**: Antigravity has no `SubagentStop` hook event. After
+   `autopilot-test-writer` finishes, check `autopilot attempts RUN tests`; if `pending`,
+   run `autopilot red-check RUN` yourself (exit `1` -> `send_message` to the same
+   subagent with the gate output verbatim; exit `3` -> **Escalate**). After each
+   `autopilot-implementer` finishes, check `autopilot attempts RUN <slice>`; if `pending`,
+   run `autopilot gate RUN <slice>` yourself (exit `1` -> `send_message` to the same
+   subagent with the gate output verbatim; exit `3` -> **Escalate**).
+4. **Main-session hooks**: `hooks.json` in the plugin root still enforces `PreToolUse`
+   (protected paths and frozen tests during `implement`/`final`) and `Stop` (gates `small/implement`
+   and `final`).
+
 ## Non-negotiables
 1. **Verdicts are exit codes.** `gate` 0 = pass, 1 = fail, 3 = escalated. Don't
    re-interpret them, retry them to get a different answer, or skip them.

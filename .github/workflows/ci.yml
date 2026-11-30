@@ -29,3 +29,5 @@ jobs:
         run: jq --version && python3 --version && git --version
       - name: script tests
         run: tests/run.sh
+      - name: python tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v

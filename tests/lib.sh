@@ -37,7 +37,8 @@ trap cleanup EXIT
 new_repo() {
   REPO="$(mktemp -d "$TMP_ROOT/repo.XXXXXX")"
   cd "$REPO" || exit 1
-  git init -q -b main .
+  git init -q .
+  git symbolic-ref HEAD refs/heads/main
   git config user.email t@example.com; git config user.name test
   mkdir -p src tests migrations .claude .autopilot
   printf 'add() { echo $(( $1 + $2 )); }\nmul() { echo $(( $1 * $2 )); }\n' > src/math.sh

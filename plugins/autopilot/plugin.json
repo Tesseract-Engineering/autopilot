@@ -1,0 +1,15 @@
+{
+  "name": "autopilot",
+  "displayName": "Autopilot",
+  "version": "0.1.0",
+  "description": "Run coding agents without babysitting them: deterministic gates, independent reviewers, one human approval.",
+  "author": {
+    "name": "Tesseract Engineering"
+  },
+  "repository": "https://github.com/Tesseract-Engineering/autopilot",
+  "suggestedPrompts": [
+    "Set up autopilot in this repo",
+    "Run a small gated task with autopilot",
+    "Run a feature with planner, test-writer, implementer, and reviewer"
+  ]
+}
