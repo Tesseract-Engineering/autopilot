@@ -8,6 +8,7 @@ autopilot's harness-agnostic core scripts. Inert unless inside a git repo with
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -46,21 +47,24 @@ def _cwd_from(payload):
 
 
 def _main_root(cwd):
+    # The checkout autopilot works in, as ap_checkout_root in lib/platform.sh: the current
+    # work tree (which may be a linked worktree of another clone), or, inside one of
+    # autopilot's slice worktrees, the checkout that made it. Not git's common dir, which
+    # names the clone's main checkout, possibly on another branch with another config.
     if not cwd:
         return ""
     res = subprocess.run(
-        ["git", "-C", cwd, "rev-parse", "--git-common-dir"],
+        ["git", "-C", cwd, "rev-parse", "--show-toplevel"],
         capture_output=True,
         text=True,
     )
     if res.returncode != 0:
         return ""
-    common = res.stdout.strip()
-    if not common:
+    top = res.stdout.strip().replace("\\", "/")
+    if not top:
         return ""
-    if not os.path.isabs(common):
-        common = os.path.join(cwd, common)
-    return os.path.dirname(os.path.realpath(common))
+    top = top.split("/.autopilot/worktrees/", 1)[0]
+    return os.path.realpath(top)
 
 
 def _load_json(path):
@@ -160,7 +164,7 @@ def handle_session_start(payload):
     if not main_root or not os.path.isfile(os.path.join(main_root, ".autopilot", "config.json")):
         _emit({})
         return 0
-    ap_bin = os.path.join(PLUGIN_ROOT, "bin", "autopilot")
+    ap_bin = os.path.join(PLUGIN_ROOT, "bin", "autopilot").replace(os.sep, "/")
     ctx = _active_run(main_root)
     msg = (
         f"Autopilot is configured in this repository. "
@@ -266,8 +270,13 @@ def handle_stop(payload):
             _emit({"decision": "stop"})
             return 0
 
+    if os.name == "nt":
+        # Windows can't exec a .sh file. Resolve bash on PATH (Git Bash, which runs the shims):
+        # a bare "bash" makes CreateProcess try System32 first, which is WSL's bash.exe.
+        cmd = [shutil.which("bash") or "bash"] + cmd
     try:
-        res = subprocess.run(cmd, cwd=main_root, capture_output=True, text=True)
+        res = subprocess.run(cmd, cwd=main_root, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace")
     except Exception as exc:
         _emit({
             "decision": "continue",

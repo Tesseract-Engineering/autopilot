@@ -80,4 +80,15 @@ chmod +x "$FAKE_CORE/gate.sh"
 export AP_CORE="$FAKE_CORE"
 expect 0 "gate crash fails closed (continue)"         hook stop.sh "$(stop_in "$REPO")"; has '"decision": "continue"'; has "gate crashed"
 export AP_CORE="$SCRIPTS"
+
+# --- the repo may be a linked worktree of a clone whose main checkout has no autopilot:
+# the run in the worktree still gates it
+new_repo; W="$TMP_ROOT/agy-linked-wt"
+git worktree add -q -b feature "$W"
+git rm -q .autopilot/config.json && git commit -qm "main checkout: no autopilot"
+cd "$W"; start_run default '{"slices":[{"id":"s1","goal":"g","allowed_files":["src/math.sh"]}]}'
+"$SCRIPTS/run.sh" phase "$RUN" implement >/dev/null
+expect 0 "linked worktree: denies test edit"          hook pretooluse.sh "$(pre_in "$W" "$W/tests/test_add.sh")"; has '"decision": "deny"'; has "tests are frozen"
+expect 0 "linked worktree: allows src edit"           hook pretooluse.sh "$(pre_in "$W" "$W/src/math.sh")"; has '"decision": "allow"'
+"$SCRIPTS/run.sh" end "$RUN" aborted >/dev/null
 finish
